@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Linking from "expo-linking";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@/utils/platform";
 import { format, parseISO } from "date-fns";
 import { v4 as uuidv4 } from "uuid";
 import { useHomeContext } from "@/context/HomeContext";
@@ -76,7 +76,7 @@ export default function DryerVentScreen() {
 
   const handleMarkCleaned = async () => {
     if (!homeConfig) return;
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await triggerHaptic();
     dispatch({
       type: "UPDATE_DRYER_VENT_CONFIG",
       payload: { ...homeConfig, lastCleanedDate: new Date().toISOString() },

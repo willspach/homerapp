@@ -5,6 +5,7 @@ import DateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import { format, parseISO } from "date-fns";
 import { COLORS } from "@/constants";
+import { WebDatePicker } from "./WebDatePicker";
 
 interface DatePickerFieldProps {
   label: string;
@@ -20,7 +21,10 @@ export function DatePickerField({
   const [show, setShow] = useState(false);
   const dateValue = value ? parseISO(value) : new Date();
 
-  const handleChange = (_event: DateTimePickerEvent, selectedDate?: Date) => {
+  const handleNativeChange = (
+    _event: DateTimePickerEvent,
+    selectedDate?: Date
+  ) => {
     if (Platform.OS === "android") {
       setShow(false);
     }
@@ -28,6 +32,11 @@ export function DatePickerField({
       onChange(selectedDate.toISOString());
     }
   };
+
+  // On web, use a native HTML date input for best UX
+  if (Platform.OS === "web") {
+    return <WebDatePicker label={label} value={value} onChange={onChange} />;
+  }
 
   return (
     <View style={{ marginBottom: 16 }}>
@@ -60,7 +69,7 @@ export function DatePickerField({
           value={dateValue}
           mode="date"
           display={Platform.OS === "ios" ? "spinner" : "default"}
-          onChange={handleChange}
+          onChange={handleNativeChange}
           maximumDate={new Date()}
           themeVariant="dark"
         />

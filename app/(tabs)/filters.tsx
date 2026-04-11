@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Linking from "expo-linking";
-import * as Haptics from "expo-haptics";
+import { triggerHaptic } from "@/utils/platform";
 import { format, parseISO } from "date-fns";
 import { v4 as uuidv4 } from "uuid";
 import { useHomeContext } from "@/context/HomeContext";
@@ -120,7 +120,7 @@ export default function FiltersScreen() {
   };
 
   const handleMarkReplaced = async (filter: FilterLocation) => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await triggerHaptic();
     dispatch({
       type: "UPDATE_FILTER_LOCATION",
       payload: { ...filter, lastReplacedDate: new Date().toISOString() },

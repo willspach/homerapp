@@ -40,7 +40,47 @@ A React Native (Expo) mobile app that helps homeowners track air filters, HVAC m
 npm install
 ```
 
-### Run on Expo Go
+### Run as a Webpage (easiest — just a browser required)
+
+```bash
+npx expo start --web
+```
+
+This will open HomeKeep in your default browser at `http://localhost:8081`. All features work in the browser:
+
+- AsyncStorage persists to `localStorage`
+- JSON export downloads via the browser
+- Date pickers use native HTML `<input type="date">`
+- External links (Amazon, Google) open in a new tab
+
+> Note: Push notifications and haptic feedback are no-ops on web, since they require a native device.
+
+### Build a Static Webpage for Deployment
+
+```bash
+npx expo export --platform web
+```
+
+This produces a `dist/` folder containing `index.html`, CSS, and JS bundles. Deploy it to any static host:
+
+```bash
+# Netlify
+npx netlify deploy --dir dist --prod
+
+# Vercel
+npx vercel --prod dist
+
+# GitHub Pages / S3 / Cloudflare Pages
+# Just upload the dist/ folder
+```
+
+You can also serve it locally to test:
+
+```bash
+npx serve dist
+```
+
+### Run on Mobile (Expo Go)
 
 ```bash
 npx expo start
@@ -58,7 +98,7 @@ npx expo run:ios
 npx expo run:android
 ```
 
-## Build for Production
+## Build for Mobile Production
 
 ### Using EAS Build (recommended)
 

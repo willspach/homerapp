@@ -18,27 +18,37 @@ Notifications.setNotificationHandler({
 });
 
 export async function requestNotificationPermissions(): Promise<boolean> {
+  // Notifications not supported on web in Expo Go / browser context
+  if (Platform.OS === "web") {
+    return false;
+  }
+
   if (!Device.isDevice) {
     return false;
   }
 
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
+  try {
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
 
-  if (existingStatus !== "granted") {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "HomeKeep Reminders",
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 250, 250],
+      });
+    }
+
+    return finalStatus === "granted";
+  } catch {
+    return false;
   }
-
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "HomeKeep Reminders",
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-    });
-  }
-
-  return finalStatus === "granted";
 }
 
 async function scheduleNotification(
@@ -68,7 +78,13 @@ async function scheduleNotification(
 export async function rescheduleAllNotifications(
   state: AppState
 ): Promise<void> {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  if (Platform.OS === "web") return;
+
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  } catch {
+    return;
+  }
 
   const { settings, homes, filterLocations, hvacTasks, dryerVentConfigs } =
     state;

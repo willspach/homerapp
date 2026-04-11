@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { isWeb } from "@/utils/platform";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { v4 as uuidv4 } from "uuid";
 import { useHomeContext } from "@/context/HomeContext";
@@ -109,6 +110,21 @@ export default function SettingsScreen() {
     try {
       const { isLoading: _, ...data } = state;
       const json = JSON.stringify(data, null, 2);
+
+      if (isWeb) {
+        // Browser download via Blob + anchor
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "homekeep-export.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      }
+
       const file = new File(Paths.cache, "homekeep-export.json");
       file.create();
       file.write(json);
